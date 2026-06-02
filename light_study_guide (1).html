@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Light — Reflection & Refraction | Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f1a;
+    --surface: #131726;
+    --surface2: #1a2035;
+    --border: #232b42;
+    --gold: #f5c842;
+    --gold-dim: #c9a52a;
+    --teal: #4ecdc4;
+    --rose: #ff6b8a;
+    --lavender: #a78bfa;
+    --text: #e8eaf0;
+    --text-dim: #8892aa;
+    --correct: #4ade80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── Starfield background ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 45%, rgba(255,255,255,0.15) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.18) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.22) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 80%, rgba(255,255,255,0.12) 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 85%, rgba(255,255,255,0.16) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 45% 70%, rgba(245,200,66,0.3) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 35%, rgba(78,205,196,0.25) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Header ── */
+  header {
+    position: relative;
+    text-align: center;
+    padding: 64px 24px 48px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .chapter-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    animation: fadeSlideDown 0.8s 0.1s ease both;
+  }
+
+  h1 span {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--gold), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    animation: fadeSlideDown 0.8s 0.2s ease both;
+  }
+
+  /* ── Navigation tabs ── */
+  nav {
+    position: sticky; top: 0;
+    z-index: 100;
+    background: rgba(12,15,26,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 16px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover { color: var(--text); border-color: var(--border); }
+  .tab-btn.active {
+    background: var(--gold);
+    color: #0c0f1a;
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Section heading ── */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .section-heading .icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .section-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .section-heading p { color: var(--text-dim); font-size: 0.88rem; margin-top: 2px; }
+
+  /* ── MCQ Cards ── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    transition: border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+    border-radius: 3px 0 0 3px;
+    opacity: 0.6;
+  }
+
+  .q-card:hover { border-color: rgba(245,200,66,0.3); }
+
+  .q-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .q-text {
+    font-size: 0.97rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 580px) { .options { grid-template-columns: 1fr; } }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .option.correct {
+    border-color: rgba(74,222,128,0.4);
+    background: rgba(74,222,128,0.07);
+    color: var(--text);
+  }
+
+  .option .opt-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    border: 1px solid currentColor;
+    color: var(--text-dim);
+  }
+
+  .option.correct .opt-label {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #0c0f1a;
+  }
+
+  .reveal-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 5px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .reveal-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  .explanation {
+    display: none;
+    background: rgba(78,205,196,0.06);
+    border: 1px solid rgba(78,205,196,0.2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.87rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-top: 10px;
+  }
+
+  .explanation.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  .key-words {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .kw {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: rgba(167,139,250,0.1);
+    border: 1px solid rgba(167,139,250,0.25);
+    color: var(--lavender);
+  }
+
+  /* ── Short answer cards ── */
+  .sa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sa-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--teal);
+    border-radius: 3px 0 0 3px;
+    opacity: 0.7;
+  }
+
+  .marks-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 4px;
+    background: rgba(255,107,138,0.1);
+    border: 1px solid rgba(255,107,138,0.3);
+    color: var(--rose);
+    margin-bottom: 10px;
+  }
+
+  .answer-block {
+    display: none;
+    margin-top: 14px;
+  }
+
+  .answer-block.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  .answer-step {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .formula-highlight {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    background: rgba(245,200,66,0.1);
+    border: 1px solid rgba(245,200,66,0.25);
+    color: var(--gold);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin: 2px 0;
+  }
+
+  .answer-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 5px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+  }
+
+  .answer-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── Formula cards ── */
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .formula-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .formula-card:hover {
+    border-color: rgba(245,200,66,0.35);
+    transform: translateY(-2px);
+  }
+
+  .formula-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .formula-eq {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.05rem;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .formula-note { font-size: 0.82rem; color: var(--text-dim); }
+
+  /* ── Glossary ── */
+  .glossary-item {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .glossary-item:hover { background: var(--surface2); }
+  .glossary-item:last-child { border-bottom: none; }
+
+  .glossary-term {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--teal);
+    min-width: 170px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .glossary-def { font-size: 0.88rem; color: var(--text-dim); line-height: 1.55; }
+
+  .glossary-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .progress-label { font-size: 0.82rem; color: var(--text-dim); white-space: nowrap; }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+  .progress-count { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--gold); white-space: nowrap; }
+
+  /* ── Long answer ── */
+  .la-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .la-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--lavender);
+    border-radius: 3px 0 0 3px;
+  }
+
+  .la-part {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+
+  .la-part-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--lavender);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+
+  hr.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="chapter-tag">Chapter 9 · Physics</div>
+  <h1>Light — <span>Reflection & Refraction</span></h1>
+  <p class="subtitle">Practice questions · Key formulas · Glossary · Complete answers</p>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="showSection('mcq', this)">MCQs</button>
+  <button class="tab-btn" onclick="showSection('short2', this)">2-Mark</button>
+  <button class="tab-btn" onclick="showSection('short3', this)">3-Mark</button>
+  <button class="tab-btn" onclick="showSection('long5', this)">5-Mark</button>
+  <button class="tab-btn" onclick="showSection('formulas', this)">Formulas</button>
+  <button class="tab-btn" onclick="showSection('glossary', this)">Glossary</button>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════
+     SECTION: MCQ
+══════════════════════════════════════════ -->
+<div class="section active" id="mcq">
+  <div class="section-heading">
+    <div class="icon" style="background:rgba(245,200,66,0.1); color:var(--gold);">⚡</div>
+    <div>
+      <h2>Multiple Choice Questions</h2>
+      <p>Select the best answer — check explanation to verify your thinking</p>
+    </div>
+  </div>
+
+  <div id="mcq-progress" class="progress-bar-wrap">
+    <span class="progress-label">Explanations revealed</span>
+    <div class="progress-track"><div class="progress-fill" id="mcq-fill" style="width:0%"></div></div>
+    <span class="progress-count" id="mcq-count">0 / 20</span>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card">
+    <div class="q-number">Question 01 · 1 Mark</div>
+    <div class="q-text">Which one of the following materials <em>cannot</em> be used to make a lens?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Water</div>
+      <div class="option"><span class="opt-label">B</span> Glass</div>
+      <div class="option"><span class="opt-label">C</span> Plastic</div>
+      <div class="option correct"><span class="opt-label">D</span> Clay ✓</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">Clay is an <strong>opaque</strong> material — light cannot pass through it. A lens works by <em>refracting</em> light, which requires a transparent medium. Water, glass, and plastic are all transparent.
+      <div class="key-words"><span class="kw">opaque</span><span class="kw">transparent</span><span class="kw">refraction</span></div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card">
+    <div class="q-number">Question 02 · 1 Mark</div>
+    <div class="q-text">The image formed by a concave mirror is observed to be virtual, erect and larger than the object. Where should the object be placed?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Between F and C</div>
+      <div class="option"><span class="opt-label">B</span> At C</div>
+      <div class="option"><span class="opt-label">C</span> Beyond C</div>
+      <div class="option correct"><span class="opt-label">D</span> Between P and F ✓</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">A concave mirror gives a <strong>virtual, erect, enlarged</strong> image <em>only</em> when the object is placed between the pole P and principal focus F. For all other positions, the image is real and inverted. This is why concave mirrors are used as shaving mirrors.
+      <div class="key-words"><span class="kw">between P and F</span><span class="kw">virtual erect enlarged</span><span class="kw">concave mirror</span></div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card">
+    <div class="q-number">Question 03 · 1 Mark</div>
+    <div class="q-text">Where should an object be placed in front of a convex lens to get a real image of the same size as the object?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> At principal focus</div>
+      <div class="option correct"><span class="opt-label">B</span> At twice the focal length ✓</div>
+      <div class="option"><span class="opt-label">C</span> At infinity</div>
+      <div class="option"><span class="opt-label">D</span> Between O and F</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">When the object is placed at <strong>2F₁</strong>, the image forms at 2F₂ on the other side — real, inverted, and the same size. This is the <em>only</em> position where the image size equals the object size for a convex lens.
+      <div class="key-words"><span class="kw">at 2F₁</span><span class="kw">real inverted same size</span></div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card">
+    <div class="q-number">Question 04 · 1 Mark</div>
+    <div class="q-text">A spherical mirror and a thin lens each have a focal length of −15 cm. The mirror and lens are likely to be:</div>
+    <div class="options">
+      <div class="option correct"><span class="opt-label">A</span> Both concave ✓</div>
+      <div class="option"><span class="opt-label">B</span> Both convex</div>
+      <div class="option"><span class="opt-label">C</span> Concave mirror, convex lens</div>
+      <div class="option"><span class="opt-label">D</span> Convex mirror, concave lens</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">A <strong>concave mirror</strong> has a negative focal length (focus is in front of mirror). A <strong>concave lens</strong> also has a negative focal length (diverging lens). Convex mirrors and lenses both have positive focal lengths.
+      <div class="key-words"><span class="kw">concave mirror: f negative</span><span class="kw">concave lens: f negative</span><span class="kw">sign convention</span></div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card">
+    <div class="q-number">Question 05 · 1 Mark</div>
+    <div class="q-text">No matter how far you stand from a mirror, your image always appears erect. The mirror is likely to be:</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Only plane</div>
+      <div class="option"><span class="opt-label">B</span> Only concave</div>
+      <div class="option"><span class="opt-label">C</span> Only convex</div>
+      <div class="option correct"><span class="opt-label">D</span> Either plane or convex ✓</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">A <strong>convex mirror always</strong> gives a virtual, erect, diminished image regardless of object position. A <strong>plane mirror also always</strong> gives a virtual, erect image. A concave mirror can give an inverted image when the object is beyond F.
+      <div class="key-words"><span class="kw">always erect</span><span class="kw">convex mirror</span><span class="kw">plane mirror</span></div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card">
+    <div class="q-number">Question 06 · 1 Mark</div>
+    <div class="q-text">Which lens would you prefer while reading small letters in a dictionary?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Convex, f = 50 cm</div>
+      <div class="option"><span class="opt-label">B</span> Concave, f = 50 cm</div>
+      <div class="option correct"><span class="opt-label">C</span> Convex, f = 5 cm ✓</div>
+      <div class="option"><span class="opt-label">D</span> Concave, f = 5 cm</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">A magnifying glass uses a <strong>convex lens</strong>. Shorter focal length = higher power = greater magnification. <span class="formula-highlight">P = 1/f</span> → f = 5 cm gives P = 20 D, while f = 50 cm gives only P = 2 D.
+      <div class="key-words"><span class="kw">convex lens</span><span class="kw">shorter f = higher magnification</span></div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-card">
+    <div class="q-number">Question 07 · 1 Mark</div>
+    <div class="q-text">The power of a lens is −2.0 D. What type of lens is it and what is its focal length?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Convex, f = +50 cm</div>
+      <div class="option correct"><span class="opt-label">B</span> Concave, f = −50 cm ✓</div>
+      <div class="option"><span class="opt-label">C</span> Convex, f = −50 cm</div>
+      <div class="option"><span class="opt-label">D</span> Concave, f = +50 cm</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation"><span class="formula-highlight">f = 1/P = 1/(−2.0) = −0.50 m = −50 cm</span>. A negative focal length means it is a <strong>concave (diverging)</strong> lens. Convex lenses have positive power and positive focal length.
+      <div class="key-words"><span class="kw">P = 1/f</span><span class="kw">negative power → concave</span><span class="kw">f in metres</span></div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-card">
+    <div class="q-number">Question 08 · 1 Mark</div>
+    <div class="q-text">A concave mirror produces a 3× magnified real image of an object placed at 10 cm. Where is the image?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> 30 cm in front</div>
+      <div class="option"><span class="opt-label">B</span> 30 cm behind</div>
+      <div class="option correct"><span class="opt-label">C</span> −30 cm in front ✓</div>
+      <div class="option"><span class="opt-label">D</span> At infinity</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">m = −3 (real, inverted), u = −10 cm. Using <span class="formula-highlight">m = −v/u</span>: −3 = −v/(−10) → v = −30 cm. Negative v means the image is <em>in front</em> of the mirror — real, inverted, enlarged.
+      <div class="key-words"><span class="kw">m = −v/u</span><span class="kw">v negative → real image</span></div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card">
+    <div class="q-number">Question 09 · 1 Mark</div>
+    <div class="q-text">Light enters from air to glass (n = 1.50). Speed of light in vacuum = 3×10⁸ m/s. What is the speed in glass?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> 4.5 × 10⁸ m/s</div>
+      <div class="option correct"><span class="opt-label">B</span> 2.0 × 10⁸ m/s ✓</div>
+      <div class="option"><span class="opt-label">C</span> 1.5 × 10⁸ m/s</div>
+      <div class="option"><span class="opt-label">D</span> 3.0 × 10⁸ m/s</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation"><span class="formula-highlight">v = c/n = (3×10⁸)/1.50 = 2.0×10⁸ m/s</span>. Light slows down when going from a rarer (air) to a denser (glass) medium.
+      <div class="key-words"><span class="kw">n = c/v</span><span class="kw">speed decreases in denser medium</span></div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-card">
+    <div class="q-number">Question 10 · 1 Mark</div>
+    <div class="q-text">A ray of light travelling in air enters obliquely into water. The light ray:</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Bends away from normal</div>
+      <div class="option"><span class="opt-label">B</span> Goes straight</div>
+      <div class="option correct"><span class="opt-label">C</span> Bends towards normal ✓</div>
+      <div class="option"><span class="opt-label">D</span> Becomes parallel to surface</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">Going from a <strong>rarer</strong> (air) to a <strong>denser</strong> (water) medium — speed decreases, so the ray bends <em>towards</em> the normal. Angle of refraction r &lt; angle of incidence i.
+      <div class="key-words"><span class="kw">rarer → denser</span><span class="kw">bends towards normal</span><span class="kw">r &lt; i</span></div>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-card">
+    <div class="q-number">Question 11 · 1 Mark</div>
+    <div class="q-text">The radius of curvature of a spherical mirror is 20 cm. What is its focal length?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> 40 cm</div>
+      <div class="option"><span class="opt-label">B</span> 5 cm</div>
+      <div class="option"><span class="opt-label">C</span> 20 cm</div>
+      <div class="option correct"><span class="opt-label">D</span> 10 cm ✓</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation"><span class="formula-highlight">f = R/2 = 20/2 = 10 cm</span>. The principal focus lies midway between the pole P and centre of curvature C.
+      <div class="key-words"><span class="kw">R = 2f</span><span class="kw">f = R/2</span><span class="kw">midway P and C</span></div>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="q-card">
+    <div class="q-number">Question 12 · 1 Mark</div>
+    <div class="q-text">Name a mirror that can give an erect and enlarged image of an object:</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Convex mirror</div>
+      <div class="option"><span class="opt-label">B</span> Plane mirror</div>
+      <div class="option correct"><span class="opt-label">C</span> Concave mirror ✓</div>
+      <div class="option"><span class="opt-label">D</span> Both plane and concave</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">A <strong>concave mirror</strong> gives a virtual, erect, enlarged image when the object is placed between P and F. This is why they're used as shaving mirrors and by dentists. Convex gives diminished; plane gives same size.
+      <div class="key-words"><span class="kw">concave mirror</span><span class="kw">between P and F</span><span class="kw">virtual erect enlarged</span></div>
+    </div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="q-card">
+    <div class="q-number">Question 13 · 1 Mark</div>
+    <div class="q-text">Why do we prefer a convex mirror as a rear-view mirror in vehicles?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Gives magnified image of traffic</div>
+      <div class="option correct"><span class="opt-label">B</span> Erect image + wider field of view ✓</div>
+      <div class="option"><span class="opt-label">C</span> Gives real image of traffic</div>
+      <div class="option"><span class="opt-label">D</span> Cheaper than plane mirrors</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">Convex mirrors always give a <strong>virtual, erect image</strong> regardless of object distance, and have a <strong>wider field of view</strong> because they curve outwards. This allows the driver to see a much larger area of the road behind.
+      <div class="key-words"><span class="kw">virtual erect</span><span class="kw">wider field of view</span><span class="kw">curved outwards</span></div>
+    </div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="q-card">
+    <div class="q-number">Question 14 · 1 Mark</div>
+    <div class="q-text">Define 1 dioptre of power of a lens:</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Power of lens with f = 100 cm</div>
+      <div class="option correct"><span class="opt-label">B</span> Power of lens with f = 1 metre ✓</div>
+      <div class="option"><span class="opt-label">C</span> Power of lens with f = 10 cm</div>
+      <div class="option"><span class="opt-label">D</span> Power of lens with f = 0.1 m</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation"><strong>1 dioptre</strong> is the power of a lens whose focal length is 1 metre. <span class="formula-highlight">P = 1/f</span> (f in metres). When f = 1 m, P = 1 D. SI unit of power is dioptre (D). 1 D = 1 m⁻¹.
+      <div class="key-words"><span class="kw">1 dioptre</span><span class="kw">f = 1 metre</span><span class="kw">SI unit</span></div>
+    </div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="q-card">
+    <div class="q-number">Question 15 · 1 Mark</div>
+    <div class="q-text">The magnification produced by a plane mirror is +1. What does this mean?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Real and inverted, same size</div>
+      <div class="option correct"><span class="opt-label">B</span> Virtual, erect, same size ✓</div>
+      <div class="option"><span class="opt-label">C</span> Real, erect, larger</div>
+      <div class="option"><span class="opt-label">D</span> Virtual and smaller</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">m = +1: positive sign → <strong>virtual and erect</strong>; magnitude 1 → <strong>same size</strong> as object. A plane mirror always gives a virtual, erect, same-size, laterally inverted image.
+      <div class="key-words"><span class="kw">m = +1</span><span class="kw">virtual erect</span><span class="kw">same size</span></div>
+    </div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="q-card">
+    <div class="q-number">Question 16 · 1 Mark</div>
+    <div class="q-text">Which of the following lenses has the highest power?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> f = +10 cm</div>
+      <div class="option"><span class="opt-label">B</span> f = +20 cm</div>
+      <div class="option correct"><span class="opt-label">C</span> f = −5 cm ✓</div>
+      <div class="option"><span class="opt-label">D</span> f = −15 cm</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">Highest magnitude of P: f = −5 cm → <span class="formula-highlight">P = 1/(−0.05) = −20 D</span> → |P| = 20 D. Compared to f = +10 cm (10 D), f = +20 cm (5 D), f = −15 cm (6.67 D). Shorter focal length = higher power.
+      <div class="key-words"><span class="kw">P = 1/f</span><span class="kw">shorter f = higher power</span><span class="kw">magnitude</span></div>
+    </div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="q-card">
+    <div class="q-number">Question 17 · 1 Mark</div>
+    <div class="q-text">If the refractive index of glass is 1.5, what is the speed of light in glass? (c = 3×10⁸ m/s)</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> 4.5 × 10⁸ m/s</div>
+      <div class="option"><span class="opt-label">B</span> 1.5 × 10⁸ m/s</div>
+      <div class="option correct"><span class="opt-label">C</span> 2.0 × 10⁸ m/s ✓</div>
+      <div class="option"><span class="opt-label">D</span> 3.0 × 10⁸ m/s</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation"><span class="formula-highlight">v = c/n = (3×10⁸)/1.5 = 2.0×10⁸ m/s</span>. Light travels at 2/3 of its vacuum speed in glass. Higher refractive index → slower speed → optically denser medium.
+      <div class="key-words"><span class="kw">n = c/v</span><span class="kw">2.0×10⁸ m/s</span></div>
+    </div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="q-card">
+    <div class="q-number">Question 18 · 1 Mark</div>
+    <div class="q-text">An object is placed at the centre of curvature of a concave mirror. Where is the image formed?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> At infinity</div>
+      <div class="option"><span class="opt-label">B</span> At focus F</div>
+      <div class="option correct"><span class="opt-label">C</span> At centre of curvature C ✓</div>
+      <div class="option"><span class="opt-label">D</span> Between F and C</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">When object is at C, the image also forms <strong>at C</strong>. It is real, inverted, and the same size. The ray through C reflects back along the same path.
+      <div class="key-words"><span class="kw">at C</span><span class="kw">real inverted same size</span></div>
+    </div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="q-card">
+    <div class="q-number">Question 19 · 1 Mark</div>
+    <div class="q-text">The refractive index of diamond is 2.42. What is the meaning of this?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> Light travels 2.42× faster in diamond</div>
+      <div class="option"><span class="opt-label">B</span> Diamond is 2.42× denser than water</div>
+      <div class="option correct"><span class="opt-label">C</span> Ratio of speed in air to speed in diamond = 2.42 ✓</div>
+      <div class="option"><span class="opt-label">D</span> Diamond reflects 2.42× more light</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation">n = c/v = 2.42 means the speed of light in air / speed in diamond = 2.42. Light travels <em>2.42 times slower</em> in diamond. Speed in diamond = c/2.42 = 1.24×10⁸ m/s.
+      <div class="key-words"><span class="kw">n = c/v</span><span class="kw">ratio of speeds</span><span class="kw">1.24×10⁸ m/s</span></div>
+    </div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="q-card">
+    <div class="q-number">Question 20 · 1 Mark</div>
+    <div class="q-text">A doctor prescribes a corrective lens of power +1.5 D. What is the focal length and is it converging or diverging?</div>
+    <div class="options">
+      <div class="option"><span class="opt-label">A</span> f = −66.7 cm, diverging</div>
+      <div class="option correct"><span class="opt-label">B</span> f = +66.7 cm, converging ✓</div>
+      <div class="option"><span class="opt-label">C</span> f = +150 cm, converging</div>
+      <div class="option"><span class="opt-label">D</span> f = −150 cm, diverging</div>
+    </div>
+    <button class="reveal-btn" onclick="toggleExplanation(this)">Show Explanation</button>
+    <div class="explanation"><span class="formula-highlight">f = 1/P = 1/1.5 = +0.667 m = +66.7 cm</span>. Positive power → convex lens → <strong>converging</strong>. Used to correct hypermetropia (far-sightedness).
+      <div class="key-words"><span class="kw">P = 1/f</span><span class="kw">positive power → convex</span><span class="kw">converging</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION: 2-MARK
+══════════════════════════════════════════ -->
+<div class="section" id="short2">
+  <div class="section-heading">
+    <div class="icon" style="background:rgba(78,205,196,0.1); color:var(--teal);">📝</div>
+    <div>
+      <h2>Short Answer Questions</h2>
+      <p>2 marks each — attempt before revealing the answer</p>
+    </div>
+  </div>
+
+  <!-- SA1 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">Define the principal focus of a concave mirror. The radius of curvature of a spherical mirror is 20 cm. Find the focal length.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step"><strong>Definition:</strong> The principal focus of a concave mirror is the point on the principal axis where rays parallel to the principal axis, after reflection, actually meet (converge). It is a <em>real</em> focus.</div>
+      <div class="answer-step"><strong>Calculation:</strong> <span class="formula-highlight">f = R/2 = 20/2 = 10 cm</span></div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">rays parallel to axis</span><span class="kw">actually meet</span><span class="kw">R = 2f</span></div>
+    </div>
+  </div>
+
+  <!-- SA2 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">A concave mirror produces a 3× magnified real image of an object placed at 10 cm. Find the image distance.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">Given: m = −3 (real, inverted → negative), u = −10 cm</div>
+      <div class="answer-step">Using <span class="formula-highlight">m = −v/u</span>: −3 = −v/(−10) → v = <strong>−30 cm</strong></div>
+      <div class="answer-step">The image is <strong>30 cm in front of the mirror</strong> (real image — negative v confirms this).</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">m = −v/u</span><span class="kw">v negative → real</span></div>
+    </div>
+  </div>
+
+  <!-- SA3 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">Why do we prefer a convex mirror as a rear-view mirror in vehicles? Give two reasons.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step"><strong>Reason 1:</strong> Convex mirrors always give a virtual, erect image for all positions of the object, helping the driver judge traffic correctly.</div>
+      <div class="answer-step"><strong>Reason 2:</strong> They have a wider field of view (curved outwards), enabling the driver to see a much larger area of the road behind than a plane mirror would allow.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">virtual erect</span><span class="kw">wider field of view</span><span class="kw">curved outwards</span></div>
+    </div>
+  </div>
+
+  <!-- SA4 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">A ray of light travelling in air enters obliquely into water. Does it bend towards or away from the normal? Give reason.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">The ray bends <strong>towards the normal</strong>.</div>
+      <div class="answer-step"><strong>Reason:</strong> Water is a denser medium than air (n = 1.33). When light travels from rarer (air) to denser (water), its speed decreases. This causes it to bend towards the normal. Angle of refraction r &lt; angle of incidence i.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">rarer → denser</span><span class="kw">speed decreases</span><span class="kw">r &lt; i</span></div>
+    </div>
+  </div>
+
+  <!-- SA5 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">An object is placed at 10 cm from a convex mirror of focal length 15 cm. Find the position and nature of the image.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">u = −10 cm, f = +15 cm (convex mirror → positive f)</div>
+      <div class="answer-step"><span class="formula-highlight">1/v = 1/f − 1/u = 1/15 − 1/(−10) = 1/15 + 1/10 = (2+3)/30 = 5/30</span> → v = <strong>+6 cm</strong></div>
+      <div class="answer-step"><strong>Nature:</strong> Virtual, erect and diminished — image is 6 cm <em>behind</em> the mirror (positive v).</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">mirror formula</span><span class="kw">v positive → behind mirror</span></div>
+    </div>
+  </div>
+
+  <!-- SA6 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">Find the focal length of a lens of power −2.0 D. What type of lens is this?</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step"><span class="formula-highlight">f = 1/P = 1/(−2.0) = −0.50 m = −50 cm</span></div>
+      <div class="answer-step">Negative focal length → <strong>Concave (diverging) lens</strong>.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">P = 1/f</span><span class="kw">f = −50 cm</span><span class="kw">concave lens</span></div>
+    </div>
+  </div>
+
+  <!-- SA7 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">State the laws of refraction of light (Snell's Law).</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step"><strong>Law 1:</strong> The incident ray, the refracted ray and the normal to the interface at the point of incidence all lie in the <em>same plane</em>.</div>
+      <div class="answer-step"><strong>Law 2 (Snell's Law):</strong> The ratio of the sine of the angle of incidence to the sine of the angle of refraction is a constant for light of a given colour and for a given pair of media. <span class="formula-highlight">sin i / sin r = n₂₁</span></div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">same plane</span><span class="kw">sin i / sin r = constant</span><span class="kw">Snell's Law</span></div>
+    </div>
+  </div>
+
+  <!-- SA8 -->
+  <div class="sa-card">
+    <span class="marks-badge">2 Marks</span>
+    <div class="q-text">The magnification produced by a plane mirror is +1. Explain.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">m = h′/h = +1 means: (1) Positive sign → image is <strong>virtual and erect</strong>. (2) Magnitude 1 → image is the <strong>same size</strong> as the object.</div>
+      <div class="answer-step">A plane mirror always forms an image that is virtual, erect, same size, and laterally inverted. Image distance = object distance (behind mirror).</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">m = +1</span><span class="kw">virtual erect same size</span><span class="kw">laterally inverted</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION: 3-MARK
+══════════════════════════════════════════ -->
+<div class="section" id="short3">
+  <div class="section-heading">
+    <div class="icon" style="background:rgba(255,107,138,0.1); color:var(--rose);">🔬</div>
+    <div>
+      <h2>3-Mark Questions</h2>
+      <p>Show all steps · Use sign convention · State units</p>
+    </div>
+  </div>
+
+  <div class="sa-card">
+    <span class="marks-badge">3 Marks</span>
+    <div class="q-text">Name the type of mirror used in (a) headlights of a car, (b) side/rear-view mirror of a vehicle, (c) solar furnace. Give one reason for each.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step"><strong>(a) Headlights — Concave mirror:</strong> Bulb placed at focus; reflected rays emerge as a powerful parallel beam to illuminate the road.</div>
+      <div class="answer-step"><strong>(b) Rear-view — Convex mirror:</strong> Always gives virtual, erect image; wider field of view for safer driving.</div>
+      <div class="answer-step"><strong>(c) Solar furnace — Large concave mirror:</strong> Converges sunlight to a small point at the focus, producing very high temperature.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">concave headlights</span><span class="kw">convex rear-view</span><span class="kw">solar furnace concentrate sunlight</span></div>
+    </div>
+  </div>
+
+  <div class="sa-card">
+    <span class="marks-badge">3 Marks</span>
+    <div class="q-text">An object 5.0 cm long is held 25 cm from a convex lens of focal length 10 cm. Find the position, size and nature of the image.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">h = +5 cm, u = −25 cm, f = +10 cm</div>
+      <div class="answer-step"><span class="formula-highlight">1/v = 1/f + 1/u = 1/10 + 1/(−25) = (5−2)/50 = 3/50</span> → v = +50/3 ≈ <strong>+16.7 cm</strong></div>
+      <div class="answer-step">m = v/u = 16.7/(−25) = <strong>−0.67</strong> → h′ = −0.67 × 5 = <strong>−3.33 cm</strong></div>
+      <div class="answer-step"><strong>Nature:</strong> Real, inverted, diminished — image at 16.7 cm on the other side of the lens.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">1/v − 1/u = 1/f</span><span class="kw">v positive → real</span><span class="kw">m = v/u</span></div>
+    </div>
+  </div>
+
+  <div class="sa-card">
+    <span class="marks-badge">3 Marks</span>
+    <div class="q-text">A concave lens of focal length 15 cm forms an image 10 cm from the lens. Find the object distance.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">f = −15 cm, v = −10 cm (virtual image, same side as object)</div>
+      <div class="answer-step"><span class="formula-highlight">1/u = 1/v − 1/f = 1/(−10) − 1/(−15) = −1/10 + 1/15 = (−3+2)/30 = −1/30</span> → u = <strong>−30 cm</strong></div>
+      <div class="answer-step">m = v/u = (−10)/(−30) = <strong>+1/3</strong> → Virtual, erect, diminished.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">concave lens</span><span class="kw">v negative same side</span><span class="kw">u = −30 cm</span></div>
+    </div>
+  </div>
+
+  <div class="sa-card">
+    <span class="marks-badge">3 Marks</span>
+    <div class="q-text">An object 5 cm tall is placed 20 cm in front of a convex mirror of radius of curvature 30 cm. Find the position, nature and size of the image.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">h = +5 cm, u = −20 cm, R = +30 cm → f = R/2 = <strong>+15 cm</strong></div>
+      <div class="answer-step"><span class="formula-highlight">1/v = 1/f − 1/u = 1/15 + 1/20 = (4+3)/60 = 7/60</span> → v = <strong>+60/7 ≈ +8.57 cm</strong></div>
+      <div class="answer-step">m = −v/u = −8.57/(−20) = <strong>+0.43</strong> → h′ = 0.43 × 5 = <strong>+2.14 cm</strong></div>
+      <div class="answer-step"><strong>Nature:</strong> Virtual, erect, diminished — 8.57 cm behind the mirror.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">R = 2f</span><span class="kw">convex f positive</span><span class="kw">v positive → virtual</span></div>
+    </div>
+  </div>
+
+  <div class="sa-card">
+    <span class="marks-badge">3 Marks</span>
+    <div class="q-text">An object 5 cm tall is placed at 27 cm in front of a concave mirror of focal length 18 cm. Find the image distance, size and nature.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="answer-step">h = +7 cm (note: use h = +7), u = −27 cm, f = −18 cm</div>
+      <div class="answer-step"><span class="formula-highlight">1/v = 1/f − 1/u = −1/18 + 1/27 = (−3+2)/54 = −1/54</span> → v = <strong>−54 cm</strong></div>
+      <div class="answer-step">m = −v/u = −(−54)/(−27) = <strong>−2</strong> → h′ = −2 × 7 = <strong>−14 cm</strong></div>
+      <div class="answer-step"><strong>Nature:</strong> Real, inverted, enlarged (2×) — screen 54 cm in front of mirror.</div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">v = −54 cm</span><span class="kw">m = −2</span><span class="kw">real inverted 2× enlarged</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION: 5-MARK
+══════════════════════════════════════════ -->
+<div class="section" id="long5">
+  <div class="section-heading">
+    <div class="icon" style="background:rgba(167,139,250,0.1); color:var(--lavender);">⚗️</div>
+    <div>
+      <h2>Long Answer Questions</h2>
+      <p>5 marks — cover all parts, show full working</p>
+    </div>
+  </div>
+
+  <div class="la-card">
+    <span class="marks-badge">5 Marks</span>
+    <div class="q-text">(a) State laws of reflection. (b) Ray diagrams for concave mirror: (i) object at infinity, (ii) object between P and F. (c) State uses of concave mirror.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="la-part"><div class="la-part-label">Part (a) — Laws of Reflection</div>
+        <strong>Law 1:</strong> The angle of incidence = the angle of reflection (∠i = ∠r).<br>
+        <strong>Law 2:</strong> The incident ray, the normal at the point of incidence, and the reflected ray all lie in the same plane.
+      </div>
+      <div class="la-part"><div class="la-part-label">Part (b) — Ray Diagrams</div>
+        <strong>(i) Object at infinity:</strong> Image forms AT the focus F. Highly diminished, point-sized, real and inverted (parallel rays converge at F).<br><br>
+        <strong>(ii) Between P and F:</strong> Image forms behind the mirror. Enlarged, virtual and erect (reflected rays diverge — appear to come from behind mirror).
+      </div>
+      <div class="la-part"><div class="la-part-label">Part (c) — Uses of Concave Mirror</div>
+        1. Torch/searchlight/headlights — parallel beam of light<br>
+        2. Shaving mirror — enlarged virtual image of face<br>
+        3. Dentist mirror — see enlarged image of teeth<br>
+        4. Solar furnace — concentrate sunlight at focus for heat
+      </div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">∠i = ∠r</span><span class="kw">same plane</span><span class="kw">at infinity → image at F</span><span class="kw">between P and F → virtual enlarged</span></div>
+    </div>
+  </div>
+
+  <div class="la-card">
+    <span class="marks-badge">5 Marks</span>
+    <div class="q-text">(a) What is refraction? State Snell's Law. (b) A convex lens (f = 10 cm) has a 2 cm tall object placed at 15 cm. Find position, size and nature of image.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="la-part"><div class="la-part-label">Part (a) — Refraction &amp; Snell's Law</div>
+        <strong>Refraction:</strong> When light travels obliquely from one transparent medium to another, the direction of propagation changes due to a change in speed. This phenomenon is called refraction.<br><br>
+        <strong>Law 1:</strong> Incident ray, refracted ray and normal all lie in the same plane.<br>
+        <strong>Law 2 (Snell's):</strong> <span class="formula-highlight">sin i / sin r = constant = n₂₁</span> (for a given colour and given pair of media).
+      </div>
+      <div class="la-part"><div class="la-part-label">Part (b) — Numerical</div>
+        h = +2 cm, u = −15 cm, f = +10 cm<br><br>
+        <span class="formula-highlight">1/v = 1/10 + 1/(−15) = (3−2)/30 = 1/30</span> → v = <strong>+30 cm</strong><br>
+        m = v/u = 30/(−15) = <strong>−2</strong><br>
+        h′ = m × h = −2 × 2 = <strong>−4 cm</strong><br><br>
+        <strong>Nature:</strong> Real, inverted, enlarged (2×). Image at 30 cm on other side of lens.
+      </div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">change in direction</span><span class="kw">Snell's Law</span><span class="kw">v = +30 cm</span><span class="kw">m = −2</span></div>
+    </div>
+  </div>
+
+  <div class="la-card">
+    <span class="marks-badge">5 Marks</span>
+    <div class="q-text">(a) Define power of a lens and state its SI unit. (b) A convex lens forms a real inverted image equal in size to the needle at 50 cm. Find needle position and power. (c) Why is a convex lens called a converging lens?</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="la-part"><div class="la-part-label">Part (a) — Power</div>
+        Power = reciprocal of focal length. <span class="formula-highlight">P = 1/f</span> (f in metres). SI unit: <strong>Dioptre (D)</strong>. 1 D = 1 m⁻¹.
+      </div>
+      <div class="la-part"><div class="la-part-label">Part (b) — Numerical</div>
+        Image is real, inverted, same size → m = −1.<br>
+        m = v/u → −1 = 50/u → u = <strong>−50 cm</strong> (needle at 50 cm in front).<br>
+        Object at 2F means f = u/2 = 50/2 = 25 cm = 0.25 m.<br>
+        <span class="formula-highlight">P = 1/0.25 = +4.0 D</span>
+      </div>
+      <div class="la-part"><div class="la-part-label">Part (c) — Converging Lens</div>
+        A convex lens is thicker at the middle. When parallel rays fall on it, after refraction they <em>converge</em> (meet) at the principal focus on the other side. Hence it is called a converging lens.
+      </div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">P = 1/f</span><span class="kw">dioptre</span><span class="kw">u = −50 cm</span><span class="kw">P = +4 D</span><span class="kw">converging</span></div>
+    </div>
+  </div>
+
+  <div class="la-card">
+    <span class="marks-badge">5 Marks</span>
+    <div class="q-text">(a) An object 4 cm tall is placed 15 cm from a convex lens (f = 10 cm). Find image position and magnification. (b) A concave lens (f = 15 cm), object at 30 cm. Find image distance and magnification.</div>
+    <button class="answer-btn" onclick="toggleAnswer(this)">Show Answer</button>
+    <div class="answer-block">
+      <div class="la-part"><div class="la-part-label">Part (a) — Convex Lens</div>
+        h = +4 cm, u = −15 cm, f = +10 cm<br>
+        <span class="formula-highlight">1/v = 1/10 − 1/15 = (3−2)/30 = 1/30</span> → v = <strong>+30 cm</strong><br>
+        m = v/u = 30/(−15) = <strong>−2</strong> → h′ = −2 × 4 = −8 cm<br>
+        Real, inverted, enlarged (2×).
+      </div>
+      <div class="la-part"><div class="la-part-label">Part (b) — Concave Lens</div>
+        u = −30 cm, f = −15 cm<br>
+        <span class="formula-highlight">1/v = −1/15 − 1/30 = (−2−1)/30 = −3/30 = −1/10</span> → v = <strong>−10 cm</strong><br>
+        m = v/u = (−10)/(−30) = <strong>+1/3 ≈ +0.33</strong><br>
+        Virtual, erect, diminished.
+      </div>
+      <div class="key-words" style="margin-top:8px"><span class="kw">lens formula</span><span class="kw">convex v positive real</span><span class="kw">concave v negative virtual</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION: FORMULAS
+══════════════════════════════════════════ -->
+<div class="section" id="formulas">
+  <div class="section-heading">
+    <div class="icon" style="background:rgba(245,200,66,0.1); color:var(--gold);">∑</div>
+    <div>
+      <h2>Formula Sheet</h2>
+      <p>All key equations — memorise these!</p>
+    </div>
+  </div>
+
+  <div class="formula-grid">
+    <div class="formula-card">
+      <div class="formula-name">Mirror Formula</div>
+      <div class="formula-eq">1/v + 1/u = 1/f</div>
+      <div class="formula-note">Valid for all spherical mirrors. Apply New Cartesian sign convention always.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Radius — Focal Length</div>
+      <div class="formula-eq">R = 2f &nbsp;→&nbsp; f = R/2</div>
+      <div class="formula-note">Principal focus lies midway between P and C.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Magnification (Mirror)</div>
+      <div class="formula-eq">m = h′/h = −v/u</div>
+      <div class="formula-note">m negative → real, inverted. m positive → virtual, erect.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Snell's Law</div>
+      <div class="formula-eq">sin i / sin r = n₂₁</div>
+      <div class="formula-note">Constant for given colour and given pair of media.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Refractive Index</div>
+      <div class="formula-eq">n = c/v = v₁/v₂</div>
+      <div class="formula-note">c = 3×10⁸ m/s. Higher n = slower speed = denser medium.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Lens Formula</div>
+      <div class="formula-eq">1/v − 1/u = 1/f</div>
+      <div class="formula-note">Note the MINUS sign — different from mirror formula!</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Magnification (Lens)</div>
+      <div class="formula-eq">m = h′/h = v/u</div>
+      <div class="formula-note">Note: positive v/u — unlike the mirror formula.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Power of a Lens</div>
+      <div class="formula-eq">P = 1/f &nbsp;(f in metres)</div>
+      <div class="formula-note">Unit: Dioptre (D). Convex → positive P. Concave → negative P.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">1 Dioptre</div>
+      <div class="formula-eq">1 D = 1 m⁻¹</div>
+      <div class="formula-note">Power of a lens with focal length = 1 metre.</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">Combined Power</div>
+      <div class="formula-eq">P = P₁ + P₂ + P₃ …</div>
+      <div class="formula-note">For lenses placed in contact with each other.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-heading" style="margin-top:0">
+    <div class="icon" style="background:rgba(255,107,138,0.1); color:var(--rose);">📐</div>
+    <div><h2>Sign Convention Summary</h2><p>New Cartesian Sign Convention — NCERT</p></div>
+  </div>
+  <div class="la-part" style="line-height:2">
+    • All distances measured from the <strong>Pole (P)</strong> of the mirror / optical centre of lens<br>
+    • Distances in the direction of incident light (right) → <strong>Positive</strong><br>
+    • Distances against incident light (left) → <strong>Negative</strong><br>
+    • Heights above principal axis → <strong>Positive</strong><br>
+    • Heights below principal axis → <strong>Negative</strong><br>
+    • Object is always placed to the <strong>left</strong> of the mirror/lens → u is always negative
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION: GLOSSARY
+══════════════════════════════════════════ -->
+<div class="section" id="glossary">
+  <div class="section-heading">
+    <div class="icon" style="background:rgba(78,205,196,0.1); color:var(--teal);">📖</div>
+    <div>
+      <h2>Key Terms & Glossary</h2>
+      <p>Exact NCERT definitions — use these words in your answers</p>
+    </div>
+  </div>
+
+  <div class="glossary-wrap">
+    <div class="glossary-item"><span class="glossary-term">Reflection</span><span class="glossary-def">The bouncing back of light when it falls on a highly polished surface such as a mirror.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Refraction</span><span class="glossary-def">Change in direction of light as it travels obliquely from one transparent medium to another, due to a change in speed.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Concave mirror</span><span class="glossary-def">A spherical mirror whose reflecting surface is curved inwards (faces the centre of the sphere). Also called a converging mirror.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Convex mirror</span><span class="glossary-def">A spherical mirror whose reflecting surface is curved outwards. Always gives virtual, erect, diminished images. Also called a diverging mirror.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Pole (P)</span><span class="glossary-def">The centre of the reflecting surface of a spherical mirror. The origin for all distance measurements.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Centre of Curvature (C)</span><span class="glossary-def">The centre of the sphere of which the mirror forms a part. Lies outside the reflecting surface.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Radius of Curvature (R)</span><span class="glossary-def">The radius of the sphere of which the mirror forms a part. R = 2f for small aperture mirrors.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Principal Focus (F)</span><span class="glossary-def">For concave: point where parallel rays actually converge after reflection. For convex: point from which reflected rays appear to diverge. Distance from P = focal length f.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Focal Length (f)</span><span class="glossary-def">Distance between the pole P and the principal focus F. f = R/2.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Snell's Law</span><span class="glossary-def">sin i / sin r = constant (refractive index n₂₁) for light of a given colour and a given pair of media.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Refractive Index (n)</span><span class="glossary-def">n = c/v = speed of light in vacuum / speed of light in medium. Also = sin i / sin r.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Optically Denser Medium</span><span class="glossary-def">A medium with a higher refractive index. Light travels slower in an optically denser medium.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Convex (Converging) Lens</span><span class="glossary-def">Thicker at the middle than edges. Converges parallel rays of light to its principal focus. Positive focal length.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Concave (Diverging) Lens</span><span class="glossary-def">Thicker at the edges than the middle. Diverges parallel rays. Always gives virtual, erect, diminished images. Negative focal length.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Optical Centre (O)</span><span class="glossary-def">The central point of a lens. A ray passing through O goes straight without any deviation.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Power of a Lens (P)</span><span class="glossary-def">P = 1/f (f in metres). The reciprocal of focal length. SI unit: Dioptre (D). Measures the ability of a lens to converge or diverge light.</span></div>
+    <div class="glossary-item"><span class="glossary-term">1 Dioptre</span><span class="glossary-def">The power of a lens whose focal length is exactly 1 metre. 1 D = 1 m⁻¹.</span></div>
+    <div class="glossary-item"><span class="glossary-term">Aperture</span><span class="glossary-def">The diameter of the reflecting/refracting surface of a mirror or lens.</span></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+  let mcqRevealCount = 0;
+  const totalMCQ = 20;
+
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleExplanation(btn) {
+    const exp = btn.nextElementSibling;
+    const isVisible = exp.classList.contains('visible');
+    exp.classList.toggle('visible');
+    btn.textContent = isVisible ? 'Show Explanation' : 'Hide Explanation';
+    if (!isVisible) {
+      mcqRevealCount = Math.min(mcqRevealCount + 1, totalMCQ);
+      updateProgress();
+    }
+  }
+
+  function toggleAnswer(btn) {
+    const block = btn.nextElementSibling;
+    const isVisible = block.classList.contains('visible');
+    block.classList.toggle('visible');
+    btn.textContent = isVisible ? 'Show Answer' : 'Hide Answer';
+  }
+
+  function updateProgress() {
+    const pct = (mcqRevealCount / totalMCQ) * 100;
+    document.getElementById('mcq-fill').style.width = pct + '%';
+    document.getElementById('mcq-count').textContent = mcqRevealCount + ' / ' + totalMCQ;
+  }
+</script>
+</body>
+</html>
